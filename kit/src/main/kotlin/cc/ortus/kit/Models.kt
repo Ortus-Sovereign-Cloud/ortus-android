@@ -6,6 +6,9 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.add
 
+/** The apps switched on in this installation (`GET /apps`). */
+@Serializable data class AppsOn(val apps: List<AppOn> = emptyList()) { val ids: Set<String> get() = apps.map { it.id }.toSet() }
+@Serializable data class AppOn(val id: String)
 @Serializable data class Me(val id: String, val email: String, val name: String, val role: String, val session_token: String? = null)
 @Serializable data class CreationOptions(val challenge: String, val rp: Rp) { @Serializable data class Rp(val id: String? = null) }
 @Serializable data class RequestOptions(val challenge: String, val rpId: String? = null)

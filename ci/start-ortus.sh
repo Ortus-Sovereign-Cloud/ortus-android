@@ -23,7 +23,8 @@ export ORTUS_ROLES=all ORTUS_DATA_DIR="$data" ORTUS_WEB_IP=127.0.0.1 ORTUS_WEB_P
   ORTUS_SMTP_LISTEN=127.0.0.1:$smtp ORTUS_SUBMISSION_LISTEN=127.0.0.1:$submission ORTUS_IMAP_LISTEN=127.0.0.1:$imap \
   ORTUS_MEDIA_LISTEN=127.0.0.1:0 ORTUS_MAIL_HOSTNAME=mail.ministry.example \
   ORTUS_MAIL_TLS_CERT="$data/tls.crt" ORTUS_MAIL_TLS_KEY="$data/tls.key" ORTUS_IMPORT_CA="$data/ca.crt" \
-  ORTUS_IMAPS_LISTEN=127.0.0.1:$imaps ORTUS_SUBMISSIONS_LISTEN=127.0.0.1:$submissions
+  ORTUS_IMAPS_LISTEN=127.0.0.1:$imaps ORTUS_SUBMISSIONS_LISTEN=127.0.0.1:$submissions \
+  ORTUS_APPS_OFF=none
 nohup "$binary" serve > "$data/ortus.log" 2>&1 &
 for _ in $(seq 1 60); do curl -fs "http://127.0.0.1:$port/api/v1/health" > /dev/null && break; sleep 1; done
 api() { curl -fsS -H 'Content-Type: application/json' -H 'X-Requested-With: ortus' "$@"; }

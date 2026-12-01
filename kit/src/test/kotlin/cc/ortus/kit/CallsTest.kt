@@ -22,6 +22,12 @@ class CallsTest {
         assertEquals("hi", CallParts.Joiner().take(CallParts.split("hi")[0]))
     }
 
+    @Test fun theAppsSwitchedOn() {
+        val on = json.decodeFromString(AppsOn.serializer(), """{"apps":[{"id":"mail","group":"work","path":"/mail","today":true},{"id":"chat","group":"work","path":"/chat","today":false}]}""")
+        assertEquals(setOf("mail", "chat"), on.ids)
+        assertTrue("tasks" !in on.ids && "approvals" !in on.ids)
+    }
+
     @Test fun theCameraIsNeverTheScreen() {
         val call = CallInfo("c", "r", listOf(CallSession("s1", "u1"), CallSession("s2", "u2", screen = "2")))
         // A browser sends its camera (mid 1) and its screen (mid 2), shared or not.

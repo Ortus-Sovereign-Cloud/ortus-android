@@ -434,7 +434,8 @@ fun MoreScreen(model: Model, open: (Place) -> Unit) {
         Text(stringResource(R.string.tab_more), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Text1)
         model.me?.let { Column(Modifier.padding(vertical = 8.dp)) { Text(it.name, fontWeight = FontWeight.SemiBold, color = Text1); Text(it.email, color = Text2, modifier = Modifier.testTag("me")) } }
         @Composable fun row(l: Int, p: Place) = Text(stringResource(l), color = Text1, fontSize = 17.sp, modifier = Modifier.fillMaxWidth().clickable { open(p) }.padding(vertical = 12.dp))
-        row(R.string.foryou_title, Place.ForYou)
+        // Tasks and approvals are switched off unless the installation turned them on.
+        if ("tasks" in model.appsOn || "approvals" in model.appsOn) row(R.string.foryou_title, Place.ForYou)
         row(R.string.notify_title, Place.Notifications)
         row(R.string.search_title, Place.Search)
         if (model.me?.role == "admin" || model.me?.role == "owner") row(R.string.admin_title, Place.Admin)

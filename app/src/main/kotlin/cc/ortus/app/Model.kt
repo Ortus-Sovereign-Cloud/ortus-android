@@ -12,6 +12,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import cc.ortus.kit.rooms
 import cc.ortus.kit.ApiError
+import cc.ortus.kit.AppsOn
 import cc.ortus.kit.Discovery
 import cc.ortus.kit.InvitationLink
 import cc.ortus.kit.Client
@@ -32,6 +33,8 @@ object Pushes { val arrived = kotlinx.coroutines.flow.MutableStateFlow(0) }
 class Model(private val activity: FragmentActivity) {
     var stage by mutableStateOf(Stage.Join)
     var me by mutableStateOf<Me?>(null)
+    /** The apps switched on (tasks, approvals and records start off). */
+    var appsOn by mutableStateOf<Set<String>>(emptySet())
     var error by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
     /** The open tab (a notification's tap chooses it). */
@@ -119,6 +122,7 @@ class Model(private val activity: FragmentActivity) {
     suspend fun refresh() {
         val c = client ?: return
         try { me = c.call("GET", "/me") } catch (e: ApiError) { if (e.status == 401) expired() } catch (_: Exception) {}
+        runCatching { c.call<AppsOn>("GET", "/apps") }.getOrNull()?.let { appsOn = it.ids }
     }
 
     private fun keep(c: Client) {
