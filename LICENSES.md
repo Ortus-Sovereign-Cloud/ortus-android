@@ -176,7 +176,7 @@ libortus_e2e_ffi (MIT OR Apache-2.0), from ortus-chat `phones/e2e` at the chat c
 | crypto-common | 0.2.2 | MIT OR Apache-2.0 |
 | ctr | 0.10.1 | MIT OR Apache-2.0 |
 | ctutils | 0.4.8 | Apache-2.0 OR MIT |
-| curve25519-dalek | 5.0.0 | BSD-3-Clause |
+| curve25519-dalek | 5.1.0 | BSD-3-Clause |
 | date_header | 1.0.5 | MIT/Apache-2.0 |
 | deadpool-runtime | 0.3.1 | MIT OR Apache-2.0 |
 | deadpool-sync | 0.2.0 | MIT OR Apache-2.0 |
