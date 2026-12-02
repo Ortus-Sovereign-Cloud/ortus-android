@@ -1,3 +1,3 @@
 # The Ortus program commit the phone tests run against (built on the CI
 # runner from its own pins). Change it only to a commit whose CI is green.
-ortus = "84786702cfd430a95e30b9bcec5170fd64e0a545"
+ortus = "588ac3bec0b883c354b1e9e689e24ce82750ceb4"
