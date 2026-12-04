@@ -161,7 +161,7 @@ fun CalendarScreen(model: Model, open: (Place) -> Unit, at: Long? = null) {
 @Composable
 private fun NowLine(now: Long) {
     val label = stringResource(R.string.calendar_now, time(now))
-    Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label }.testTag("nowLine"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.testTag("nowLine").fillMaxWidth().clearAndSetSemantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(time(now), color = NowText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(48.dp))
         Box(Modifier.weight(1f).height(2.dp).clip(RoundedCornerShape(1.dp)).background(Red))
     }
