@@ -202,3 +202,107 @@ suspend fun Client.imports(): List<MailImport> = call<Imports>("GET", "/mail/adm
 suspend fun Client.retry(a: ImportAccount, password: String) { raw("POST", "/mail/admin/imports/accounts/${a.id}/retry", body("password" to password)) }
 suspend fun Client.askOwners(accounts: List<ImportAccount>) { raw("POST", "/mail/admin/imports/ask-owners", buildJsonObject { put("accounts", buildJsonArray { accounts.forEach { add(it.id) } }) }) }
 suspend fun Client.invite(name: String, email: String) { raw("POST", "/admin/users", body("name" to name, "email" to email)) }
+
+/** A room and its members. */
+suspend fun Client.room(id: String): RoomDetail = call("GET", "/chat/rooms/" + java.net.URLEncoder.encode(id, "UTF-8").replace("+", "%20"))
+
+/**
+ * A Drive file into a room, as a message (never into an end-to-end room:
+ * the link would be in the clear).
+ */
+suspend fun Client.sayFile(file: String, room: String, thread: String? = null) {
+    if (room in sealedRooms) throw SealedRoom(room)
+    raw("POST", "/chat/rooms/$room/messages", buildJsonObject {
+        put("text", "")
+        put("file", file)
+        put("client_id", java.util.UUID.randomUUID().toString())
+        thread?.let { put("thread", it) }
+    })
+}
+
+/**
+ * A new event in one's calendar; the people (addresses) are invited.
+ * `call`: its own room for a call. `focus` goes too, for an installation
+ * that knows only that.
+ */
+suspend fun Client.addEvent(summary: String, start: Long, end: Long, kind: String, attendees: List<String>, call: Boolean, timeZone: String? = java.util.TimeZone.getDefault().id) {
+    raw("POST", "/calendar/events", buildJsonObject {
+        put("summary", summary.trim())
+        put("start", start)
+        put("end", end)
+        put("kind", kind)
+        put("focus", kind == "focus")
+        put("attendees", buildJsonArray { attendees.forEach { add(it) } })
+        put("call", call)
+        timeZone?.let { put("tz", it) }
+    })
+}
+
+/** Addresses as typed (commas, semicolons, spaces or new lines between them). */
+fun addresses(typed: String): List<String> = typed.split(Regex("[,; \\n\\t]+")).map { it.trim() }.filter { '@' in it }
+
+private fun safe(id: String) = java.net.URLEncoder.encode(id, "UTF-8").replace("+", "%20")
+
+/** One file or folder. */
+suspend fun Client.item(id: String): DriveItem = call("GET", "/drive/items/" + safe(id))
+
+/**
+ * The folder of this name at the top of one's Drive (the first of `names`
+ * found), made with the first name when there is none.
+ */
+suspend fun Client.topFolder(names: List<String>): String {
+    val top = folder(null).items
+    for (name in names) top.firstOrNull { it.isFolder && it.name == name }?.let { return it.id }
+    return raw("POST", "/drive/folders", buildJsonObject { put("name", names.firstOrNull() ?: "Chat files") }).jsonObject["id"]!!.jsonPrimitive.content
+}
+
+/** Puts a file into a folder, in parts (as the drive asks), and gives the new file's id. */
+suspend fun Client.upload(name: String, mime: String, data: ByteArray, into: String): String {
+    val started = raw("POST", "/drive/uploads", buildJsonObject {
+        put("name", name); put("size", data.size); put("mime", mime); put("parent", into)
+    }).jsonObject
+    val up = safe(started["id"]!!.jsonPrimitive.content)
+    val size = maxOf(1, started["partSize"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: (16 * 1024 * 1024))
+    var part = 0
+    var at = 0
+    do {
+        val end = minOf(data.size, at + size)
+        bytes("PUT", "/drive/uploads/$up/parts/$part", data.copyOfRange(at, end))
+        part++
+        at = end
+    } while (at < data.size)
+    return raw("POST", "/drive/uploads/$up/finish", JsonObject(emptyMap())).jsonObject["id"]!!.jsonPrimitive.content
+}
+
+/** A picture's thumbnail (PNG), as the drive makes it. */
+suspend fun Client.thumbnail(id: String): ByteArray = bytes("GET", "/drive/items/" + safe(id) + "/thumbnail")
+
+/** The inbox's categories, as the web splits it. */
+val CATEGORIES = listOf("important", "other", "feeds")
+
+/** One category of the inbox, and how many are unread in each. */
+data class InboxPage(val emails: List<Email>, val unread: Map<String, Int>)
+
+/** The inbox in one category (important, other, feeds), newest first, threads collapsed, with each category's unread count. */
+suspend fun Client.inbox(category: String): InboxPage {
+    val boxes = jmap(buildJsonArray { add(call("Mailbox/get", JsonObject(emptyMap()), "b")) })["b"]?.get("list")?.jsonArray ?: return InboxPage(emptyList(), emptyMap())
+    val inbox = boxes.firstOrNull { it.jsonObject["role"]?.jsonPrimitive?.contentOrNull == "inbox" }?.jsonObject?.get("id")?.jsonPrimitive?.content ?: return InboxPage(emptyList(), emptyMap())
+    fun conditions(vararg extra: JsonObject) = buildJsonObject {
+        put("operator", "AND")
+        put("conditions", buildJsonArray { add(buildJsonObject { put("inMailbox", inbox) }); extra.forEach { add(it) } })
+    }
+    val got = jmap(buildJsonArray {
+        add(call("Email/query", buildJsonObject {
+            put("filter", conditions(buildJsonObject { put("ortusCategory", category) }))
+            put("sort", buildJsonArray { add(buildJsonObject { put("property", "receivedAt"); put("isAscending", false) }) })
+            put("collapseThreads", true); put("limit", 100)
+        }, "q"))
+        add(call("Email/get", buildJsonObject { put("#ids", ref("q", "Email/query", "/ids")); put("properties", props(listProps)) }, "l"))
+        for (c in CATEGORIES) add(call("Email/query", buildJsonObject {
+            put("filter", conditions(buildJsonObject { put("ortusCategory", c) }, buildJsonObject { put("notKeyword", "\$seen") }))
+            put("calculateTotal", true); put("limit", 0)
+        }, "u-$c"))
+    })
+    val emails = json.decodeFromJsonElement(kotlinx.serialization.serializer<List<Email>>(), got["l"]?.get("list") ?: JsonArray(emptyList()))
+    return InboxPage(emails, CATEGORIES.associateWith { c -> got["u-$c"]?.get("total")?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0 })
+}

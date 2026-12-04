@@ -22,7 +22,12 @@ import java.net.URLEncoder
 /** One person in the call; `screen` is the mid of the video they share, when they share one. */
 @Serializable data class CallSession(val session: String, val user: String, val muted: Boolean? = null, val camera: Boolean? = null, val screen: String? = null)
 @Serializable data class CallPerson(val name: String)
-@Serializable data class CallInfo(val id: String, val room: String, val sessions: List<CallSession> = emptyList(), val people: Map<String, CallPerson> = emptyMap()) {
+@Serializable data class CallInfo(val id: String, val room: String, val sessions: List<CallSession> = emptyList(), val people: Map<String, CallPerson> = emptyMap(),
+    /** When the call started (ms). */
+    val startedAt: Long? = null) {
+    /** How many people are in it (one person on two devices is one). */
+    val peopleCount: Int get() = sessions.map { it.user }.toSet().size
+
     /** The name of whoever a session (a remote stream's id) belongs to. */
     fun nameOf(session: String): String? = sessions.firstOrNull { it.session == session }?.let { people[it.user]?.name }
 
@@ -36,6 +41,41 @@ import java.net.URLEncoder
         return mids.filter { it != screen }.minWithOrNull(compareBy<String>({ it.toIntOrNull() ?: Int.MAX_VALUE }, { it }))
     }
 }
+/** A call going on in a room one is in (GET /calls/live). */
+@Serializable data class LiveCall(val room: String, val name: String? = null, val kind: String? = null, val startedAt: Long? = null, val people: List<Who>? = null) {
+    @Serializable data class Who(val id: String = "", val name: String = "")
+}
+@Serializable private data class LiveCalls(val live: List<LiveCall> = emptyList())
+
+/** The calls going on in rooms one is in. */
+suspend fun Client.liveCalls(): List<LiveCall> = call<LiveCalls>("GET", "/calls/live").live
+
+/** The call screen's arithmetic. */
+object CallClock {
+    /** Time in the call as a clock: "4:05", "24:18", "1:02:03". */
+    fun elapsed(seconds: Long): String {
+        val s = maxOf(0L, seconds)
+        val (h, m, r) = Triple(s / 3600, (s % 3600) / 60, s % 60)
+        return if (h > 0) "%d:%02d:%02d".format(java.util.Locale.ROOT, h, m, r) else "%d:%02d".format(java.util.Locale.ROOT, m, r)
+    }
+
+    /**
+     * Who is shown large: whoever speaks loudest above `threshold`; else
+     * whoever was (still in the call); else the first.
+     */
+    fun speaker(levels: Map<String, Double>, current: String?, everyone: List<String>, threshold: Double = 0.05): String? {
+        val loudest = levels.filter { it.key in everyone && it.value >= threshold }.entries
+            .maxWithOrNull(compareBy<Map.Entry<String, Double>>({ it.value }).thenByDescending { it.key })
+        if (loudest != null) return loudest.key
+        if (current != null && current in everyone) return current
+        return everyone.firstOrNull()
+    }
+
+    /** The strip under the speaker: the first `room` people, and how many more. */
+    fun <T> strip(people: List<T>, room: Int = 2): Pair<List<T>, Int> =
+        if (people.size <= room + 1) people to 0 else people.take(room) to people.size - room
+}
+
 @Serializable data class Joined(val call: CallInfo, val session: String, val ice_servers: List<IceServer> = emptyList())
 
 private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")

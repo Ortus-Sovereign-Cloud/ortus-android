@@ -63,13 +63,32 @@ class Client(val server: String, var token: String? = null, val transport: Trans
         val bytes = body?.toString()?.toByteArray()
         val (status, data) = transport.send(method, "$server/api/v1$path", headers(method, bytes != null), bytes)
         val text = String(data).ifEmpty { "{}" }
-        if (status !in 200..299) {
-            val e = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
-            val err = (e?.get("error") as? JsonObject) ?: e
-            throw ApiError(status, err?.get("code")?.jsonPrimitive?.contentOrNull ?: "http_$status",
-                err?.get("message")?.jsonPrimitive?.contentOrNull ?: "The server answered $status.")
-        }
+        if (status !in 200..299) throw failure(status, data)
         json.parseToJsonElement(text)
+    }
+
+    /**
+     * Calls the API with bytes, not JSON: a file's part going up, a
+     * thumbnail coming down. Gives the answer's bytes.
+     */
+    suspend fun bytes(method: String, path: String, body: ByteArray? = null, type: String = "application/octet-stream"): ByteArray = withContext(Dispatchers.IO) {
+        val h = buildMap {
+            put("Accept", "*/*")
+            if (method != "GET") put("X-Requested-With", "ortus")
+            if (body != null) put("Content-Type", type)
+            token?.let { put("Authorization", "Bearer $it") }
+        }
+        val (status, data) = transport.send(method, "$server/api/v1$path", h, body)
+        if (status !in 200..299) throw failure(status, data)
+        data
+    }
+
+    /** The installation's error, as it said it. */
+    fun failure(status: Int, data: ByteArray): ApiError {
+        val e = runCatching { json.parseToJsonElement(String(data)).jsonObject }.getOrNull()
+        val err = (e?.get("error") as? JsonObject) ?: e
+        return ApiError(status, err?.get("code")?.jsonPrimitive?.contentOrNull ?: "http_$status",
+            err?.get("message")?.jsonPrimitive?.contentOrNull ?: "The server answered $status.")
     }
 
     suspend inline fun <reified T> call(method: String, path: String, body: JsonElement? = null): T =

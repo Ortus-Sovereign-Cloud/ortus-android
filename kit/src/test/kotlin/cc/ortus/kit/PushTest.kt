@@ -58,8 +58,11 @@ class PushTest {
     @Test fun opensTheRightTab() {
         assertEquals(0, Push.tab("/mail?thread=t1"))
         assertEquals(1, Push.tab("/chat?room=r1"))
-        assertEquals(2, Push.tab("/calendar"))
-        assertEquals(3, Push.tab("/drive"))
+        assertEquals(2, Push.tab("/calls?room=r1"))
+        assertEquals(3, Push.tab("/calendar"))
+        // Drive and documents are under More.
+        assertEquals(4, Push.tab("/drive"))
+        assertEquals(4, Push.tab("/docs?doc=d1"))
         assertEquals(4, Push.tab(null))
     }
 }

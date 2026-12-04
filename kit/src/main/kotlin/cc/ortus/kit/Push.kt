@@ -52,14 +52,17 @@ object Push {
         path?.takeIf { it.startsWith("/calls") }?.substringAfter("room=", "")?.substringBefore("&")?.takeIf { it.isNotEmpty() }
             ?.let { java.net.URLDecoder.decode(it, "UTF-8") }
 
-    /** Which tab a notification's path opens: 0 Mail, 1 Chat, 2 Calendar, 3 Drive, 4 More. */
+    /**
+     * Which tab a notification's path opens: 0 Mail, 1 Chat, 2 Calls,
+     * 3 Calendar, 4 More (Drive, documents, approvals and the rest).
+     */
     fun tab(path: String?): Int {
         val p = path ?: ""
         return when {
             p.startsWith("/mail") -> 0
-            p.startsWith("/chat") || p.startsWith("/calls") -> 1
-            p.startsWith("/calendar") -> 2
-            p.startsWith("/drive") || p.startsWith("/docs") -> 3
+            p.startsWith("/chat") -> 1
+            p.startsWith("/calls") -> 2
+            p.startsWith("/calendar") -> 3
             else -> 4
         }
     }

@@ -75,6 +75,7 @@ suspend fun place(h: SearchHit, rooms: suspend () -> Rooms?): Place? = when (val
     is HitTarget.File -> Place.Share(DriveItem(t.id, h.title, "file", mime = h.meta?.mime))
     is HitTarget.Doc -> Place.Doc(t.id)
     is HitTarget.Day -> Place.Day(t.at)
+    HitTarget.Approvals -> Place.ForYou
     is HitTarget.Web -> null
 }
 

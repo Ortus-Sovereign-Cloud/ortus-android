@@ -24,7 +24,11 @@ import kotlinx.serialization.json.add
     }
 }
 /** In an end-to-end room `text` is empty and `sealed` holds the message for the phone's keys. */
-@Serializable data class ChatMessage(val id: String, val sender: String, val text: String, val at: Long, val thread: String? = null, val deleted: Boolean? = null, val sealed: kotlinx.serialization.json.JsonObject? = null, val replies: Int? = null) {
+@Serializable data class ChatMessage(val id: String, val sender: String, val text: String, val at: Long, val thread: String? = null, val deleted: Boolean? = null, val sealed: kotlinx.serialization.json.JsonObject? = null, val replies: Int? = null,
+    /** A Drive file it carries. */
+    val file: ChatFile? = null) {
+    /** The words to show: none when they only repeat the file's name (a file sent without words). */
+    val shownText: String get() = file?.let { if (it.name == text) "" else text } ?: text
     /** The message as the end-to-end library opens it: id, sender, thread and sealed. */
     fun sealedJson(): String = buildJsonObject {
         put("id", id)
@@ -33,6 +37,33 @@ import kotlinx.serialization.json.add
         sealed?.let { put("sealed", it) }
     }.toString()
 }
+/** A Drive file in a message, by its id (a picture shows its thumbnail). */
+@Serializable data class ChatFile(val id: String, val name: String, val mime: String? = null) {
+    val isImage: Boolean get() = mime?.startsWith("image/") == true
+    /** What its kind is called on its badge ("PDF", "XLSX"). */
+    val badge: String get() = name.substringAfterLast('.', "").take(4).uppercase()
+}
+
+/** A room with its members (GET /chat/rooms/:room). */
+@Serializable data class RoomDetail(val id: String? = null, val members: List<Member>? = null, val encrypted: Boolean? = null) {
+    @Serializable data class Member(val id: String, val state: String? = null, val role: String? = null)
+    /** The people in it: those who joined (all, if none say so). */
+    val people: Int get() {
+        val all = members.orEmpty()
+        val joined = all.count { it.state == "join" }
+        return if (joined == 0) all.size else joined
+    }
+}
+
+/** Where a day starts among messages in time order. */
+object ChatDays {
+    /** The indexes of the first message of each day. */
+    fun starts(times: List<Long>, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Set<Int> {
+        fun day(ms: Long) = java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+        return times.indices.filter { i -> i == 0 || day(times[i]) != day(times[i - 1]) }.toSet()
+    }
+}
+
 @Serializable data class Messages(val messages: List<ChatMessage>, val people: Map<String, Person> = emptyMap())
 
 /**
@@ -77,12 +108,49 @@ data class EscrowSigner(val isMe: Boolean, val name: String, val status: Status)
     }
 }
 
-@Serializable data class Event(val id: String, val summary: String, val start: Long, val end: Long, val location: String? = null, val answer: String? = null, val mine: Boolean? = null) {
+@Serializable data class Attendee(val email: String = "", val name: String? = null, val answer: String? = null)
+@Serializable data class Event(
+    val id: String, val summary: String, val start: Long, val end: Long, val location: String? = null, val answer: String? = null, val mine: Boolean? = null,
+    val allDay: Boolean? = null, val organizer: String? = null, val attendees: List<Attendee>? = null, val calendar: String? = null,
+    /** meeting, focus, deadline or room (an older installation sends only `focus`). */
+    val kind: String? = null,
+    val focus: Boolean? = null,
+    /** Where its call is joined ("/calls?room=…"), if it has one. */
+    val call: String? = null,
+) {
     val waiting get() = mine != true && answer == "NEEDS-ACTION"
+    /** Its kind, for its colour: meeting unless it says otherwise. */
+    val kindName: String get() = kind?.takeIf { it in KINDS } ?: if (focus == true) "focus" else "meeting"
+    /** The room of its call. */
+    val callRoom: String? get() = Push.callRoom(call)
+    /** How many people: those invited, and the organiser. */
+    val people: Int get() = (attendees.orEmpty().map { it.email.lowercase() } + listOfNotNull(organizer?.takeIf { it.isNotEmpty() }?.lowercase())).filter { it.isNotEmpty() }.toSet().size
+    /** Over by `now`. */
+    fun done(now: Long): Boolean = end <= now
+
+    companion object {
+        val KINDS = listOf("meeting", "focus", "deadline", "room")
+    }
 }
+
+/** A day at a glance: its meetings, and the focus time still ahead (ms). */
+data class DaySummary(val meetings: Int, val focusLeft: Long) {
+    companion object {
+        fun of(events: List<Event>, now: Long): DaySummary = DaySummary(
+            events.count { it.kindName == "meeting" && it.allDay != true },
+            events.filter { it.kindName == "focus" && it.allDay != true }.sumOf { maxOf(0L, it.end - maxOf(it.start, now)) },
+        )
+
+        /** Where the Now line goes among events in time order: before the first that has not started. */
+        fun nowIndex(events: List<Event>, now: Long): Int = events.indexOfFirst { it.start > now }.let { if (it < 0) events.size else it }
+    }
+}
+
 @Serializable data class Events(val events: List<Event>)
 
-@Serializable data class DriveItem(val id: String, val name: String, val kind: String, val size: Long? = null, val mime: String? = null, val modifiedAt: Long? = null, val label: String? = null)
+@Serializable data class DriveItem(val id: String, val name: String, val kind: String, val size: Long? = null, val mime: String? = null, val modifiedAt: Long? = null, val label: String? = null) {
+    val isFolder: Boolean get() = kind == "folder"
+}
 @Serializable data class Folder(val items: List<DriveItem>)
 @Serializable data class Shares(val people: List<Holder>? = null, val outside: List<Holder>? = null, val link: Link? = null) {
     @Serializable data class Holder(val share: String? = null, val email: String? = null, val name: String? = null, val role: String? = null)
