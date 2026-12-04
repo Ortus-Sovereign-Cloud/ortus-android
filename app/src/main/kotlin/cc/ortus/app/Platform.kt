@@ -29,7 +29,8 @@ object OkTransport : Transport {
     override fun send(method: String, url: String, headers: Map<String, String>, body: ByteArray?): Pair<Int, ByteArray> {
         val b = Request.Builder().url(url)
         headers.forEach { (k, v) -> b.header(k, v) }
-        val payload = body?.toRequestBody("application/json".toMediaType())
+        // The body's own type (a file's part goes up as bytes, not JSON).
+        val payload = body?.toRequestBody((headers["Content-Type"] ?: "application/json").toMediaType())
             ?: if (method == "GET") null else ByteArray(0).toRequestBody(null)
         b.method(method, payload)
         http.newCall(b.build()).execute().use { r -> return r.code to (r.body?.bytes() ?: ByteArray(0)) }
