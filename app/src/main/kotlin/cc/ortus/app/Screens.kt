@@ -517,10 +517,11 @@ fun ComposeScreen(model: Model, done: () -> Unit) {
         val q = typed.trim()
         suggestions = if (q.length < 2) emptyList() else runCatching { model.client!!.suggest(q) }.getOrDefault(emptyList()).filter { it.email.lowercase() !in to }.take(5)
     }
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            // Cancel and Send at the top: the keyboard never covers them.
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize()) {
+            // Cancel and Send at the top, outside the list: neither the
+            // keyboard nor the list's scrolling ever takes them away (nor
+            // what a failed send says).
+            Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.compose_title), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Text1, modifier = Modifier.weight(1f))
                 OutlinedButton(done) { Text(stringResource(R.string.compose_cancel)) }
                 Button({
@@ -535,7 +536,8 @@ fun ComposeScreen(model: Model, done: () -> Unit) {
                     }
                 }, enabled = !sending && from != null && (to.isNotEmpty() || address(typed)), modifier = Modifier.testTag("sendMessage")) { Text(stringResource(R.string.compose_send)) }
             }
-        }
+            error?.let { e -> Text(e, color = Red, modifier = Modifier.padding(horizontal = 16.dp).testTag("error").semantics { liveRegion = LiveRegionMode.Polite }) }
+    LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (identities?.isEmpty() == true) item { Text(stringResource(R.string.compose_noAddress), color = Red, modifier = Modifier.testTag("noAddress")) }
         identities?.takeIf { it.size > 1 }?.let { list ->
             item {
@@ -564,6 +566,6 @@ fun ComposeScreen(model: Model, done: () -> Unit) {
         }
         item { OutlinedTextField(subject, { subject = it }, Modifier.fillMaxWidth().testTag("subject"), label = { Text(stringResource(R.string.compose_subject)) }, singleLine = true) }
         item { OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 140.dp).testTag("message"), label = { Text(stringResource(R.string.compose_message)) }) }
-        error?.let { e -> item { Text(e, color = Red, modifier = Modifier.testTag("error")) } }
+    }
     }
 }
