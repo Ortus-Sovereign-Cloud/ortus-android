@@ -6,9 +6,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 for script in ci/*.sh; do bash -n "$script"; done
 for lang in pl uk de fr ar es it; do
-  diff <(grep -o 'name="[^"]*"' app/src/main/res/values/strings.xml | sort) <(grep -o 'name="[^"]*"' "app/src/main/res/values-$lang/strings.xml" | sort) > /dev/null \
-    || { echo "check: $lang texts differ from en" >&2; exit 1; }
+  # The texts from the iOS catalogs, and Android's own (strings_android.xml).
+  for file in strings strings_android; do
+    diff <(grep -o '<[a-z]* name="[^"]*"' "app/src/main/res/values/$file.xml" | sort) <(grep -o '<[a-z]* name="[^"]*"' "app/src/main/res/values-$lang/$file.xml" | sort) > /dev/null \
+      || { echo "check: $lang texts ($file.xml) differ from en" >&2; exit 1; }
+  done
 done
+# Android's own texts never repeat one from iOS (the build refuses two).
+dup="$(grep -ho 'name="[^"]*"' app/src/main/res/values/strings.xml app/src/main/res/values/strings_android.xml | sort | uniq -d)"
+[ -z "$dup" ] || { echo "check: texts in both strings.xml and strings_android.xml: $dup" >&2; exit 1; }
 # The Play listing in every language, within Play's limits.
 for lang in en pl uk de fr ar es it; do
   for f in title:30 short_description:80 full_description:4000; do

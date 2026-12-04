@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own texts, written here by hand (tools/strings.py makes strings.xml from the iOS catalogs and leaves this file alone). -->
+<resources>
+    <string name="back">Wstecz</string>
+    <string name="join_scanCancel">Anuluj</string>
+    <string name="push_channel">Wiadomości i wzmianki</string>
+    <string name="compose_remove">Usuń %1$s</string>
+    <plurals name="notify_unread">
+        <item quantity="one">Powiadomienia, %d nieprzeczytane</item>
+        <item quantity="few">Powiadomienia, %d nieprzeczytane</item>
+        <item quantity="many">Powiadomienia, %d nieprzeczytanych</item>
+        <item quantity="other">Powiadomienia, %d nieprzeczytanych</item>
+    </plurals>
+    <string name="chat_recoveryNoneLead">Odzyskiwanie nie jest jeszcze skonfigurowane. Dzięki niemu odczytasz historię szyfrowaną end-to-end na nowym telefonie lub komputerze, a Twoje urządzenia mogą za siebie poręczyć. Konfiguracja da Ci klucz odzyskiwania.</string>
+    <string name="chat_recoveryNewKeyLead">To Twój klucz odzyskiwania. Pokazujemy go tylko raz: zapisz go w menedżerze haseł albo na kartce i przechowuj w bezpiecznym miejscu. Każdy, kto go ma, może czytać Twoje wiadomości szyfrowane end-to-end.</string>
+    <string name="chat_unverifiedDevice">Urządzenie %1$s</string>
+    <string name="chat_verifyDevice">Zweryfikuj</string>
+    <string name="chat_verifyEmoji">Porównaj emoji</string>
+    <string name="chat_verifyQr">Kod QR do weryfikacji tego telefonu</string>
+    <string name="chat_verifyScanned">Czy drugie urządzenie potwierdza, że zeskanowało Twój kod?</string>
+    <string name="chat_verifyCancel">Anuluj</string>
+    <string name="chat_verifyScanWrong">To nie jest kod weryfikacyjny drugiego urządzenia. Spróbuj ponownie.</string>
+    <string name="call_incoming">Połączenie przychodzące</string>
+    <string name="call_answer">Odbierz</string>
+    <string name="call_decline">Odrzuć</string>
+    <string name="call_channel">Rozmowy</string>
+</resources>

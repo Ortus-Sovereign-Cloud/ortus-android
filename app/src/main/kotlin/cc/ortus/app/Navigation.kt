@@ -22,7 +22,7 @@ import cc.ortus.kit.SearchHit
 import cc.ortus.kit.target
 
 /** The sections, named as the web names its apps (Drive, not Files). */
-val SECTIONS = listOf(R.string.tab_mail, R.string.tab_chat, R.string.tab_calendar, R.string.tab_drive, R.string.tab_more)
+val SECTIONS = listOf(R.string.app_mail, R.string.app_chat, R.string.app_calendar, R.string.app_drive, R.string.tab_more)
 
 @Composable
 fun Sections(tab: Int, select: (Int) -> Unit) {

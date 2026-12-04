@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own texts, written here by hand (tools/strings.py makes strings.xml from the iOS catalogs and leaves this file alone). -->
+<resources>
+    <string name="back">Zurück</string>
+    <string name="join_scanCancel">Abbrechen</string>
+    <string name="push_channel">Nachrichten und Erwähnungen</string>
+    <string name="compose_remove">%1$s entfernen</string>
+    <plurals name="notify_unread">
+        <item quantity="one">Benachrichtigungen, %d ungelesen</item>
+        <item quantity="other">Benachrichtigungen, %d ungelesen</item>
+    </plurals>
+    <string name="chat_recoveryNoneLead">Die Wiederherstellung ist noch nicht eingerichtet. Damit können Sie Ihren Ende-zu-Ende-Verlauf auf einem neuen Telefon oder Computer lesen, und Ihre Geräte können füreinander bürgen. Bei der Einrichtung erhalten Sie einen Wiederherstellungsschlüssel.</string>
+    <string name="chat_recoveryNewKeyLead">Das ist Ihr Wiederherstellungsschlüssel. Er wird nur einmal angezeigt: Speichern Sie ihn in einem Passwortmanager oder schreiben Sie ihn auf, und bewahren Sie ihn sicher auf. Wer ihn hat, kann Ihre Ende-zu-Ende-Nachrichten lesen.</string>
+    <string name="chat_unverifiedDevice">Gerät %1$s</string>
+    <string name="chat_verifyDevice">Verifizieren</string>
+    <string name="chat_verifyEmoji">Emoji vergleichen</string>
+    <string name="chat_verifyQr">QR-Code zum Verifizieren dieses Telefons</string>
+    <string name="chat_verifyScanned">Meldet das andere Gerät, dass es Ihren Code gescannt hat?</string>
+    <string name="chat_verifyCancel">Abbrechen</string>
+    <string name="chat_verifyScanWrong">Das ist nicht der Verifizierungscode des anderen Geräts. Versuchen Sie es erneut.</string>
+    <string name="call_incoming">Eingehender Anruf</string>
+    <string name="call_answer">Annehmen</string>
+    <string name="call_decline">Ablehnen</string>
+    <string name="call_channel">Anrufe</string>
+</resources>

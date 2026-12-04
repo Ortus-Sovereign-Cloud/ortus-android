@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own texts, written here by hand (tools/strings.py makes strings.xml from the iOS catalogs and leaves this file alone). -->
+<resources>
+    <string name="back">Back</string>
+    <string name="join_scanCancel">Cancel</string>
+    <string name="push_channel">Messages and mentions</string>
+    <string name="compose_remove">Remove %1$s</string>
+    <plurals name="notify_unread">
+        <item quantity="one">Notifications, %d unread</item>
+        <item quantity="other">Notifications, %d unread</item>
+    </plurals>
+    <string name="chat_recoveryNoneLead">Recovery isn\'t set up yet. With it, you can read your end-to-end history on a new phone or computer, and your devices can vouch for each other. Setting it up gives you a recovery key.</string>
+    <string name="chat_recoveryNewKeyLead">This is your recovery key. It\'s shown only once: save it in a password manager or write it down, and keep it somewhere safe. Anyone who has it can read your end-to-end messages.</string>
+    <string name="chat_unverifiedDevice">Device %1$s</string>
+    <string name="chat_verifyDevice">Verify</string>
+    <string name="chat_verifyEmoji">Compare emoji</string>
+    <string name="chat_verifyQr">QR code to verify this phone</string>
+    <string name="chat_verifyScanned">Does the other device say it scanned your code?</string>
+    <string name="chat_verifyCancel">Cancel</string>
+    <string name="chat_verifyScanWrong">That isn\'t the other device\'s verification code. Try again.</string>
+    <string name="call_incoming">Incoming call</string>
+    <string name="call_answer">Answer</string>
+    <string name="call_decline">Decline</string>
+    <string name="call_channel">Calls</string>
+</resources>

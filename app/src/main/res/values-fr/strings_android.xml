@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own texts, written here by hand (tools/strings.py makes strings.xml from the iOS catalogs and leaves this file alone). -->
+<resources>
+    <string name="back">Retour</string>
+    <string name="join_scanCancel">Annuler</string>
+    <string name="push_channel">Messages et mentions</string>
+    <string name="compose_remove">Retirer %1$s</string>
+    <plurals name="notify_unread">
+        <item quantity="one">Notifications, %d non lue</item>
+        <item quantity="many">Notifications, %d non lues</item>
+        <item quantity="other">Notifications, %d non lues</item>
+    </plurals>
+    <string name="chat_recoveryNoneLead">La récupération n\'est pas encore configurée. Elle vous permet de lire votre historique chiffré de bout en bout sur un nouveau téléphone ou ordinateur, et à vos appareils de se porter garants les uns des autres. Sa configuration vous donne une clé de récupération.</string>
+    <string name="chat_recoveryNewKeyLead">Voici votre clé de récupération. Elle n\'est affichée qu\'une fois : enregistrez-la dans un gestionnaire de mots de passe ou notez-la, et conservez-la en lieu sûr. Quiconque la possède peut lire vos messages chiffrés de bout en bout.</string>
+    <string name="chat_unverifiedDevice">Appareil %1$s</string>
+    <string name="chat_verifyDevice">Vérifier</string>
+    <string name="chat_verifyEmoji">Comparer les emoji</string>
+    <string name="chat_verifyQr">Code QR pour vérifier ce téléphone</string>
+    <string name="chat_verifyScanned">L\'autre appareil indique-t-il avoir scanné votre code ?</string>
+    <string name="chat_verifyCancel">Annuler</string>
+    <string name="chat_verifyScanWrong">Ce n\'est pas le code de vérification de l\'autre appareil. Réessayez.</string>
+    <string name="call_incoming">Appel entrant</string>
+    <string name="call_answer">Répondre</string>
+    <string name="call_decline">Refuser</string>
+    <string name="call_channel">Appels</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own texts, written here by hand (tools/strings.py makes strings.xml from the iOS catalogs and leaves this file alone). -->
+<resources>
+    <string name="back">Назад</string>
+    <string name="join_scanCancel">Скасувати</string>
+    <string name="push_channel">Повідомлення та згадки</string>
+    <string name="compose_remove">Прибрати %1$s</string>
+    <plurals name="notify_unread">
+        <item quantity="one">Сповіщення, %d непрочитане</item>
+        <item quantity="few">Сповіщення, %d непрочитані</item>
+        <item quantity="many">Сповіщення, %d непрочитаних</item>
+        <item quantity="other">Сповіщення, %d непрочитаного</item>
+    </plurals>
+    <string name="chat_recoveryNoneLead">Відновлення ще не налаштовано. З ним ви зможете читати наскрізно зашифровану історію на новому телефоні чи комп’ютері, а ваші пристрої зможуть ручатися один за одного. Під час налаштування ви отримаєте ключ відновлення.</string>
+    <string name="chat_recoveryNewKeyLead">Це ваш ключ відновлення. Його показують лише раз: збережіть його в менеджері паролів або запишіть і тримайте в надійному місці. Будь-хто, хто його має, може читати ваші наскрізно зашифровані повідомлення.</string>
+    <string name="chat_unverifiedDevice">Пристрій %1$s</string>
+    <string name="chat_verifyDevice">Перевірити</string>
+    <string name="chat_verifyEmoji">Порівняти емодзі</string>
+    <string name="chat_verifyQr">QR-код для перевірки цього телефона</string>
+    <string name="chat_verifyScanned">Інший пристрій повідомляє, що відсканував ваш код?</string>
+    <string name="chat_verifyCancel">Скасувати</string>
+    <string name="chat_verifyScanWrong">Це не код перевірки іншого пристрою. Спробуйте ще раз.</string>
+    <string name="call_incoming">Вхідний дзвінок</string>
+    <string name="call_answer">Відповісти</string>
+    <string name="call_decline">Відхилити</string>
+    <string name="call_channel">Дзвінки</string>
+</resources>

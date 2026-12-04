@@ -186,7 +186,7 @@ fun Tabs(model: Model) {
                     0 -> InboxScreen(model, open)
                     1 -> ChatsScreen(model, open)
                     2 -> CalendarScreen(model)
-                    3 -> FolderScreen(model, null, stringResource(R.string.tab_drive), open)
+                    3 -> FolderScreen(model, null, stringResource(R.string.app_drive), open)
                     else -> MoreScreen(model, open)
                 }
             }
@@ -302,7 +302,7 @@ fun ChatsScreen(model: Model, open: (Place) -> Unit) {
     suspend fun load() { failure = model.loadList({ data?.rooms?.isNotEmpty() == true }) { quickly({ model.client!!.rooms() }) { data = it; model.know(it.people); it.me?.let { me -> model.chatMe = me } } } }
     LaunchedEffect(Unit) { load() }
     LazyColumn {
-        item { Title(stringResource(R.string.tab_chat)) }
+        item { Title(stringResource(R.string.app_chat)) }
         item { ListStatus(failure, data?.rooms?.isEmpty() == true, R.string.chat_noRooms, PaddingValues(16.dp)) { scope.launch { load() } } }
         items(data?.rooms ?: emptyList(), key = { it.id }) { r ->
             val title = data!!.title(r)
@@ -563,7 +563,7 @@ fun AdminScreen(model: Model) {
         else item { Text(stringResource(if (failed.isEmpty()) R.string.admin_normal else R.string.admin_needs), fontWeight = FontWeight.SemiBold, color = Text1, modifier = Modifier.semantics { heading() }) }
         // What the last action did, where it is seen (not under the list).
         if (failed.isNotEmpty()) {
-            item { Text(stringResource(R.string.admin_failed, failed.size), color = Text1) }
+            item { Text(pluralStringResource(R.plurals.admin_failed, failed.size, failed.size), color = Text1) }
             item { Button({ scope.launch { note = runCatching { model.client!!.askOwners(failed); asked }.getOrElse { model.say(it) }; load() } }, Modifier.testTag("askOwners")) { Text(stringResource(R.string.admin_askOwners)) } }
             items(failed, key = { it.id }) { a ->
                 Column {
@@ -761,7 +761,7 @@ fun ChatScreen(model: Model, room: Room, title: String, root: String?, open: (Pl
                         if (root == null) {
                             val n = m.replies ?: 0
                             TextButton({ open(Place.ChatThread(room, title, m.id)) }, Modifier.testTag("thread-${m.id}")) {
-                                Text(if (n > 0) pluralStringResource(R.plurals.chat_replies, n, n) else stringResource(R.string.chat_replyInThread), fontSize = 13.sp)
+                                Text(if (n > 0) stringResource(R.string.chat_replies, n) else stringResource(R.string.chat_replyInThread), fontSize = 13.sp)
                             }
                         }
                     }

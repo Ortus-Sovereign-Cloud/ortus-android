@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own texts, written here by hand (tools/strings.py makes strings.xml from the iOS catalogs and leaves this file alone). -->
+<resources>
+    <string name="back">Indietro</string>
+    <string name="join_scanCancel">Annulla</string>
+    <string name="push_channel">Messaggi e menzioni</string>
+    <string name="compose_remove">Rimuovi %1$s</string>
+    <plurals name="notify_unread">
+        <item quantity="one">Notifiche, %d non letta</item>
+        <item quantity="many">Notifiche, %d di non lette</item>
+        <item quantity="other">Notifiche, %d non lette</item>
+    </plurals>
+    <string name="chat_recoveryNoneLead">Il recupero non è ancora configurato. Con il recupero può leggere la cronologia cifrata end-to-end su un nuovo telefono o computer, e i suoi dispositivi possono garantire l\'uno per l\'altro. Configurandolo riceverà una chiave di recupero.</string>
+    <string name="chat_recoveryNewKeyLead">Questa è la sua chiave di recupero. Viene mostrata una sola volta: la salvi in un gestore di password o la scriva, e la conservi in un luogo sicuro. Chiunque la possieda può leggere i suoi messaggi cifrati end-to-end.</string>
+    <string name="chat_unverifiedDevice">Dispositivo %1$s</string>
+    <string name="chat_verifyDevice">Verifica</string>
+    <string name="chat_verifyEmoji">Confronta le emoji</string>
+    <string name="chat_verifyQr">Codice QR per verificare questo telefono</string>
+    <string name="chat_verifyScanned">L\'altro dispositivo indica di aver scansionato il suo codice?</string>
+    <string name="chat_verifyCancel">Annulla</string>
+    <string name="chat_verifyScanWrong">Questo non è il codice di verifica dell\'altro dispositivo. Riprovi.</string>
+    <string name="call_incoming">Chiamata in arrivo</string>
+    <string name="call_answer">Rispondi</string>
+    <string name="call_decline">Rifiuta</string>
+    <string name="call_channel">Chiamate</string>
+</resources>

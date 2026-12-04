@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own texts, written here by hand (tools/strings.py makes strings.xml from the iOS catalogs and leaves this file alone). -->
+<resources>
+    <string name="back">Atrás</string>
+    <string name="join_scanCancel">Cancelar</string>
+    <string name="push_channel">Mensajes y menciones</string>
+    <string name="compose_remove">Quitar a %1$s</string>
+    <plurals name="notify_unread">
+        <item quantity="one">Notificaciones, %d sin leer</item>
+        <item quantity="many">Notificaciones, %d sin leer</item>
+        <item quantity="other">Notificaciones, %d sin leer</item>
+    </plurals>
+    <string name="chat_recoveryNoneLead">La recuperación aún no está configurada. Con ella podrá leer su historial cifrado de extremo a extremo en un teléfono u ordenador nuevo, y sus dispositivos podrán avalarse entre sí. Al configurarla obtendrá una clave de recuperación.</string>
+    <string name="chat_recoveryNewKeyLead">Esta es su clave de recuperación. Solo se muestra una vez: guárdela en un gestor de contraseñas o anótela, y consérvela en un lugar seguro. Cualquiera que la tenga puede leer sus mensajes cifrados de extremo a extremo.</string>
+    <string name="chat_unverifiedDevice">Dispositivo %1$s</string>
+    <string name="chat_verifyDevice">Verificar</string>
+    <string name="chat_verifyEmoji">Comparar emojis</string>
+    <string name="chat_verifyQr">Código QR para verificar este teléfono</string>
+    <string name="chat_verifyScanned">¿Indica el otro dispositivo que ha escaneado su código?</string>
+    <string name="chat_verifyCancel">Cancelar</string>
+    <string name="chat_verifyScanWrong">Ese no es el código de verificación del otro dispositivo. Inténtelo de nuevo.</string>
+    <string name="call_incoming">Llamada entrante</string>
+    <string name="call_answer">Responder</string>
+    <string name="call_decline">Rechazar</string>
+    <string name="call_channel">Llamadas</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own texts, written here by hand (tools/strings.py makes strings.xml from the iOS catalogs and leaves this file alone). -->
+<resources>
+    <string name="back">رجوع</string>
+    <string name="join_scanCancel">إلغاء</string>
+    <string name="push_channel">الرسائل والإشارات</string>
+    <string name="compose_remove">إزالة %1$s</string>
+    <plurals name="notify_unread">
+        <item quantity="zero">الإشعارات، لا شيء غير مقروء</item>
+        <item quantity="one">الإشعارات، %d غير مقروء</item>
+        <item quantity="two">الإشعارات، %d غير مقروءين</item>
+        <item quantity="few">الإشعارات، %d غير مقروءة</item>
+        <item quantity="many">الإشعارات، %d غير مقروء</item>
+        <item quantity="other">الإشعارات، %d غير مقروء</item>
+    </plurals>
+    <string name="chat_recoveryNoneLead">لم يُضبط الاسترداد بعد. به تستطيع قراءة سجلّك المشفّر من طرف إلى طرف على هاتف أو حاسوب جديد، وتستطيع أجهزتك أن تزكّي بعضها بعضًا. عند ضبطه تحصل على مفتاح استرداد.</string>
+    <string name="chat_recoveryNewKeyLead">هذا مفتاح الاسترداد الخاص بك. يُعرض مرة واحدة فقط: احفظه في مدير كلمات المرور أو اكتبه، واحتفظ به في مكان آمن. كل من يملكه يستطيع قراءة رسائلك المشفّرة من طرف إلى طرف.</string>
+    <string name="chat_unverifiedDevice">الجهاز %1$s</string>
+    <string name="chat_verifyDevice">توثيق</string>
+    <string name="chat_verifyEmoji">قارن الرموز التعبيرية</string>
+    <string name="chat_verifyQr">رمز QR لتوثيق هذا الهاتف</string>
+    <string name="chat_verifyScanned">هل يقول الجهاز الآخر إنه مسح رمزك؟</string>
+    <string name="chat_verifyCancel">إلغاء</string>
+    <string name="chat_verifyScanWrong">هذا ليس رمز التوثيق الخاص بالجهاز الآخر. حاول مرة أخرى.</string>
+    <string name="call_incoming">مكالمة واردة</string>
+    <string name="call_answer">رد</string>
+    <string name="call_decline">رفض</string>
+    <string name="call_channel">المكالمات</string>
+</resources>

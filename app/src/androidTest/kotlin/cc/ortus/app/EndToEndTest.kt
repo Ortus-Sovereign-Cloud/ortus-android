@@ -159,7 +159,7 @@ class EndToEndTest {
             // The other device answers in a thread: the open room shows it by
             // itself (no touch: it looks every few seconds), and the thread opens.
             peer.send(room, "District 5 needs one too", sent)
-            waitFor("the reply's count, without reopening the room", timeout = 30_000) { compose.onAllNodesWithText("1 reply").fetchSemanticsNodes().isNotEmpty() }
+            waitFor("the reply's count, without reopening the room", timeout = 30_000) { compose.onAllNodesWithText("Replies: 1").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("thread-$sent").performClick()
             waitFor("the thread, opened") { compose.onAllNodesWithText("District 5 needs one too").fetchSemanticsNodes().isNotEmpty() }
             check(compose.onAllNodesWithTag("chatThread").fetchSemanticsNodes().isNotEmpty()) { "not the thread screen" }
