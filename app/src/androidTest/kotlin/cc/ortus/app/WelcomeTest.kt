@@ -338,6 +338,26 @@ class WelcomeTest {
             waitFor("the room to call in") { compose.onAllNodesWithTag("callRoom-$roomId").fetchSemanticsNodes().isNotEmpty() }
             waitFor("the call going on") { compose.onAllNodesWithTag("liveCall-$roomId").fetchSemanticsNodes().isNotEmpty() }
             for (s in others) api(server, session, "POST", "/calls/sessions/$s/leave", "{}")
+            // Drive: a document opens from More and stays open while the app
+            // around it refreshes (on iPhone it once reopened itself in a
+            // loop, losing what was typed); then the comment is sent.
+            val (sd, madeDoc) = api(server, session, "POST", "/docs/documents", """{"parent":"","name":"Site visit notes"}""")
+            check(sd == 200, "the document: $sd $madeDoc")
+            compose.onNodeWithTag("tab-more").performClick()
+            compose.onNodeWithTag("drive").performClick()
+            waitFor("the document in Drive") { compose.onAllNodesWithText("Site visit notes").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Site visit notes").performClick()
+            waitFor("the document opened") { compose.onAllNodesWithTag("docComment").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("docComment").performTextInput("Check the north wall")
+            Thread.sleep(12_000)
+            compose.onNodeWithTag("docComment").assertTextContains("Check the north wall")
+            androidx.test.espresso.Espresso.closeSoftKeyboard()
+            compose.onNodeWithTag("docSend").assertIsDisplayed().performClick()
+            // Sent: the box is empty again and the comment is in the list.
+            waitFor("the comment sent") {
+                compose.onAllNodesWithTag("docCommentItem").fetchSemanticsNodes().isNotEmpty() &&
+                    compose.onAllNodes(hasText("Check the north wall") and !hasTestTag("docComment")).fetchSemanticsNodes().isNotEmpty()
+            }
         }
     }
 

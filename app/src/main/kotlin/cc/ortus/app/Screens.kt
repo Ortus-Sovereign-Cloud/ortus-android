@@ -344,11 +344,11 @@ fun DocScreen(model: Model, id: String) {
             item { Text(text?.name ?: "", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Text1) }
             item { Text(text?.now ?: "", color = Text1) }
             if (comments.isNotEmpty()) item { Text(stringResource(R.string.doc_comments), fontWeight = FontWeight.SemiBold, color = Text1, modifier = Modifier.semantics { heading() }) }
-            items(comments.filter { it.resolved != true }, key = { it.id }) { c -> Surface(color = Surface, shape = MaterialTheme.shapes.medium) { Column(Modifier.padding(12.dp)) { Text(c.body, color = Text1); Text(c.author ?: "", color = Muted, fontSize = 12.sp) } } }
+            items(comments.filter { it.resolved != true }, key = { it.id }) { c -> Surface(color = Surface, shape = MaterialTheme.shapes.medium, modifier = Modifier.testTag("docCommentItem")) { Column(Modifier.padding(12.dp)) { Text(c.body, color = Text1); Text(c.author ?: "", color = Muted, fontSize = 12.sp) } } }
         }
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(draft, { draft = it }, Modifier.weight(1f), placeholder = { Text(stringResource(R.string.doc_comment)) })
-            Button({ scope.launch { comments = runCatching { model.client!!.comment(id, draft) }.getOrDefault(comments); draft = "" } }, enabled = draft.isNotBlank(), modifier = Modifier.padding(start = 8.dp)) { Text(stringResource(R.string.thread_send)) }
+            OutlinedTextField(draft, { draft = it }, Modifier.weight(1f).testTag("docComment"), placeholder = { Text(stringResource(R.string.doc_comment)) })
+            Button({ scope.launch { comments = runCatching { model.client!!.comment(id, draft) }.getOrDefault(comments); draft = "" } }, enabled = draft.isNotBlank(), modifier = Modifier.padding(start = 8.dp).testTag("docSend")) { Text(stringResource(R.string.thread_send)) }
         }
     }
 }

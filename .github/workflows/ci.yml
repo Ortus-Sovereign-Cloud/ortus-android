@@ -117,6 +117,13 @@ jobs:
           # (the system's too: a screen made again, an activity stopped)
           # goes with the reports.
           script: ./gradlew :app:connectedDebugAndroidTest || (mkdir -p app/build/reports && adb logcat -d -b main,system,crash > app/build/reports/logcat.txt; adb logcat -d | grep -iE 'ortus|AndroidRuntime|DEBUG|libc|webrtc|jingle|rtc_|Check failed|Fatal' | grep -v ' I DEBUG' | tail -n 400; exit 1)
+      # A screen made again and again loads its data in a loop: the
+      # server's log after all the tests shows it (tools/request-loops.py;
+      # the app and its tests share one user agent here, the tests' own
+      # calls are few).
+      - name: No screen loads in a loop
+        if: success() || failure()
+        run: python3 tools/request-loops.py "$ORTUS_LOG"
       # On a failure, whether the test server still answers, and its log.
       - if: failure()
         run: |
