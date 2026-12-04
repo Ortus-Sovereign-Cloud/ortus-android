@@ -109,8 +109,8 @@ class EndToEndTest {
             compose.onNodeWithTag("confirmLink").performClick()
             waitFor("the welcome screen") { compose.onAllNodesWithTag("welcome").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("makeKey").performClick()
-            waitFor("the tab bar") { compose.onAllNodesWithText("Chat").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Chat").performClick()
+            waitFor("the tab bar") { compose.onAllNodesWithTag("tab-chat").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("tab-chat").performClick()
             waitFor("the room") { compose.onAllNodesWithText("sealed-plans", substring = true).fetchSemanticsNodes().isNotEmpty() }
             compose.onAllNodesWithText("sealed-plans", substring = true)[0].performClick()
             // Opening the room publishes this phone's keys.
@@ -118,6 +118,10 @@ class EndToEndTest {
                 compose.onAllNodesWithTag("sealedRoom").fetchSemanticsNodes().isNotEmpty() || compose.onAllNodesWithTag("locked").fetchSemanticsNodes().isNotEmpty()
             }
             check(compose.onAllNodesWithTag("locked").fetchSemanticsNodes().isEmpty()) { "the phone has no end-to-end library" }
+            // The header's lock; no call and no Attach in an end-to-end room.
+            compose.onNodeWithTag("e2eLock").assertExists()
+            check(compose.onAllNodesWithTag("call").fetchSemanticsNodes().isEmpty()) { "a call in an end-to-end room" }
+            check(compose.onAllNodesWithTag("attach").fetchSemanticsNodes().isEmpty()) { "Attach in an end-to-end room" }
             // Recovery: not set up yet, so the phone sets it up and shows the key once.
             compose.onNodeWithTag("recoveryOpen").performClick()
             waitFor("the recovery dialog's set-up button") { compose.onAllNodesWithTag("recoverySetUp").fetchSemanticsNodes().isNotEmpty() }

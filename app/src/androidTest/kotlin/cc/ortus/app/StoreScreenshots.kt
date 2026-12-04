@@ -1,6 +1,7 @@
 package cc.ortus.app
 
 import android.content.Intent
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -32,6 +33,10 @@ class StoreScreenshots {
         shell("screencap -p /data/local/tmp/ortus-shots/$name.png")
     }
 
+    private fun hasTestTagStartingWith(prefix: String) = SemanticsMatcher("test tag starting with $prefix") {
+        it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith(prefix) == true
+    }
+
     private fun waitText(text: String, timeout: Long = 30_000) =
         compose.waitUntil(timeout) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
@@ -57,9 +62,12 @@ class StoreScreenshots {
             compose.onNodeWithTag("confirmLink").performClick()
             compose.waitUntil(30_000) { compose.onAllNodesWithTag("makeKey").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("makeKey").performClick()
-            compose.waitUntil(30_000) { compose.onAllNodesWithText("Chat").fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(30_000) { compose.onAllNodesWithTag("tab-mail").fetchSemanticsNodes().isNotEmpty() }
 
-            // 1. Mail: the inbox, then a conversation.
+            // 1. Mail: Needs you, then everything (the inbox), then a conversation.
+            compose.waitUntil(30_000) { compose.onAllNodesWithTag("needsYou").fetchSemanticsNodes().isNotEmpty() }
+            shot("0-needs-you")
+            compose.onNodeWithTag("everything").performClick()
             waitText("Radio check")
             shot("1-mail")
             compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText("Sandbag stock", substring = true))
@@ -68,9 +76,10 @@ class StoreScreenshots {
             waitText("4,800")
             shot("2-thread")
             androidx.test.espresso.Espresso.pressBack()
+            compose.waitUntil(20_000) { compose.onAllNodesWithTag("tab-chat").fetchSemanticsNodes().isNotEmpty() }
 
             // 2. Chat: the channels, then one.
-            compose.onNodeWithText("Chat").performClick()
+            compose.onNodeWithTag("tab-chat").performClick()
             waitText("flood-response")
             shot("3-chat")
             compose.onAllNodesWithText("flood-response", substring = true)[0].performClick()
@@ -78,13 +87,28 @@ class StoreScreenshots {
             waitText("Bridge gauge")
             shot("4-channel")
             androidx.test.espresso.Espresso.pressBack()
+            compose.waitUntil(20_000) { compose.onAllNodesWithTag("tab-calendar").fetchSemanticsNodes().isNotEmpty() }
 
-            // 3. Calendar: today.
-            compose.onNodeWithText("Calendar").performClick()
+            // 3. Calendar: the day as a timeline.
+            compose.onNodeWithTag("tab-calendar").performClick()
             compose.waitUntil(20_000) {
                 listOf("Sandbag move", "Readiness review", "Town hall").any { compose.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() }
             }
             shot("5-calendar")
+
+            // 4. Calls: the rooms to call in.
+            compose.onNodeWithTag("tab-calls").performClick()
+            compose.waitUntil(20_000) { compose.onAllNodes(hasTestTagStartingWith("callRoom-")).fetchSemanticsNodes().isNotEmpty() }
+            shot("6-calls")
+
+            // 5. Search, full screen: grouped results.
+            compose.onNodeWithTag("openSearch").performClick()
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("searchWords").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("searchWords").performTextInput("flood")
+            compose.onNodeWithTag("searchWords").performImeAction()
+            androidx.test.espresso.Espresso.closeSoftKeyboard()
+            compose.waitUntil(20_000) { compose.onAllNodesWithTag("hit").fetchSemanticsNodes().isNotEmpty() }
+            shot("7-search")
         }
     }
 }

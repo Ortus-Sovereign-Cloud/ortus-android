@@ -4,7 +4,14 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -21,15 +28,53 @@ import cc.ortus.kit.Rooms
 import cc.ortus.kit.SearchHit
 import cc.ortus.kit.target
 
-/** The sections, named as the web names its apps (Drive, not Files). */
-val SECTIONS = listOf(R.string.app_mail, R.string.app_chat, R.string.app_calendar, R.string.app_drive, R.string.tab_more)
+/** One tab of the bar: its test id, its name (as the web names its apps) and its icon. */
+data class TabItem(val id: String, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
+/**
+ * The tabs: Mail, Chat, Calls, Calendar, More (Drive and the other apps
+ * are under More). Push.tab numbers them the same way.
+ */
+val TABS = listOf(
+    TabItem("mail", R.string.app_mail, OrtusIcons.Mail),
+    TabItem("chat", R.string.app_chat, OrtusIcons.Chat),
+    TabItem("calls", R.string.app_calls, OrtusIcons.Video),
+    TabItem("calendar", R.string.app_calendar, OrtusIcons.Calendar),
+    TabItem("more", R.string.tab_more, OrtusIcons.Dots),
+)
+
+/**
+ * How much of a tab's first screen the floating bar (and what is just
+ * above it) covers: lists end with this much room, so their last rows
+ * scroll out from under the glass.
+ */
+val LocalBarSpace = androidx.compose.runtime.compositionLocalOf { 0.dp }
+
+/** The floating glass tab bar (the board's): the open tab lit. */
 @Composable
-fun Sections(tab: Int, select: (Int) -> Unit) {
-    NavigationBar(containerColor = Surface) {
-        SECTIONS.forEachIndexed { i, l ->
-            val icon = listOf(OrtusIcons.Mail, OrtusIcons.Chat, OrtusIcons.Calendar, OrtusIcons.Drive, OrtusIcons.More)[i]
-            NavigationBarItem(selected = tab == i, onClick = { select(i) }, icon = { Icon(icon, contentDescription = null) }, label = { Text(stringResource(l)) })
+fun FloatingTabBar(tab: Int, select: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp)
+    Row(
+        modifier.fillMaxWidth()
+            .shadow(20.dp, shape, ambientColor = androidx.compose.ui.graphics.Color.Black, spotColor = androidx.compose.ui.graphics.Color.Black)
+            .clip(shape).background(Glass).border(1.dp, GlassEdge, shape)
+            .padding(6.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        TABS.forEachIndexed { i, item ->
+            val on = tab == i
+            Column(
+                Modifier.weight(1f).heightIn(min = 56.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                    .background(if (on) Accent.copy(alpha = .16f) else androidx.compose.ui.graphics.Color.Transparent)
+                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { select(i) }
+                    .padding(vertical = 6.dp).testTag("tab-" + item.id),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            ) {
+                Icon(item.icon, contentDescription = null, tint = if (on) AccentText else Muted, modifier = Modifier.size(22.dp))
+                Text(stringResource(item.label), color = if (on) AccentText else Muted, fontSize = 11.sp, maxLines = 1,
+                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
         }
     }
 }
@@ -52,32 +97,7 @@ fun TopActions(unread: Int, search: () -> Unit, notifications: () -> Unit, modif
     }
 }
 
-/** Search results, each one opening its item. */
-@Composable
-fun SearchHits(hits: List<SearchHit>, pick: (SearchHit) -> Unit) = Column {
-    hits.forEach { h ->
-        Column(Modifier.fillMaxWidth().clickable { pick(h) }.padding(vertical = 8.dp).testTag("hit")) {
-            Text(h.title, color = Text1)
-            h.snippet?.takeIf { it.isNotEmpty() }?.let { Text(it, color = Text2, fontSize = 13.sp, maxLines = 2) }
-        }
-    }
-}
-
-/**
- * The app's screen for a result, or null when only the web has one. A
- * room is looked up, never made from the result: an end-to-end room must
- * stay locked on the phone.
- */
-suspend fun place(h: SearchHit, rooms: suspend () -> Rooms?): Place? = when (val t = h.target()) {
-    is HitTarget.Thread -> Place.Thread(t.id)
-    is HitTarget.Room -> rooms()?.let { all -> all.rooms.find { it.id == t.id }?.let { Place.Channel(it, all.title(it)) } }
-    is HitTarget.Folder -> Place.Folder(t.id, h.title)
-    is HitTarget.File -> Place.Share(DriveItem(t.id, h.title, "file", mime = h.meta?.mime))
-    is HitTarget.Doc -> Place.Doc(t.id)
-    is HitTarget.Day -> Place.Day(t.at)
-    HitTarget.Approvals -> Place.ForYou
-    is HitTarget.Web -> null
-}
+suspend fun place(h: SearchHit, rooms: suspend () -> Rooms?): Place? = place(h.target(), h.title, h.meta?.mime, rooms)
 
 /**
  * A page of the installation's web app in a Custom Tab: the protocol's

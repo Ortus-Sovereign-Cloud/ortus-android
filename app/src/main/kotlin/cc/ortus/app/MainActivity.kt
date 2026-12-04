@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import android.os.Bundle
 import cc.ortus.kit.InvitationLink
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -25,13 +26,6 @@ import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 
-val Background = Color(0xFF0B0D12)
-val Surface = Color(0xFF13161C)
-val Surface2 = Color(0xFF1C1F27)
-val Text1 = Color(0xFFEDF0F5)
-val Text2 = Color(0xFF9EA6B5)
-val Accent = Color(0xFF8C9EFF)
-val Teal = Color(0xFF4FD1C5)
 
 class MainActivity : FragmentActivity() {
     private var model: Model? = null
@@ -100,8 +94,13 @@ class MainActivity : FragmentActivity() {
         if (first) model.answer(intent)
         // Made again: the open tab as it was (the screens keep the rest).
         else model.tab = savedInstanceState!!.getInt("tab", model.tab)
+        // Edge to edge on every Android (the glass tab bar floats over the
+        // content; each screen keeps clear of the bars and the keyboard).
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Background, surface = Surface, onBackground = Text1, onSurface = Text1)) {
+            OrtusTheme {
                 Surface(Modifier.fillMaxSize(), color = Background) {
                     when (model.stage) {
                         Stage.Join -> JoinScreen(model,
@@ -142,7 +141,7 @@ fun JoinScreen(model: Model, server0: String, code0: String) {
     LaunchedEffect(model.handed) {
         model.handed?.takeIf { it.kind == InvitationLink.Kind.Invite }?.let { server = it.server; code = it.code; withPassword = false }
     }
-    Column(Modifier.fillMaxSize().imePadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
       Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Mark()
         model.confirming?.let { link ->
@@ -150,7 +149,7 @@ fun JoinScreen(model: Model, server0: String, code0: String) {
             Surface(color = Surface2, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().testTag("confirm")) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(stringResource(R.string.join_confirm, host), color = Text1, fontWeight = FontWeight.SemiBold)
-                    Text(stringResource(R.string.join_confirmLead), color = Text2, fontSize = 14.sp)
+                    Text(stringResource(R.string.join_confirmLead), color = Muted, fontSize = 14.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button({ model.confirmLink() }, Modifier.testTag("confirmLink")) { Text(stringResource(R.string.join_continue)) }
                         TextButton({ model.confirming = null }) { Text(stringResource(R.string.compose_cancel)) }
@@ -159,7 +158,7 @@ fun JoinScreen(model: Model, server0: String, code0: String) {
             }
         }
         Text(stringResource(R.string.join_title), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Text1)
-        Text(stringResource(R.string.join_lead), color = Text2)
+        Text(stringResource(R.string.join_lead), color = Muted)
         OutlinedTextField(server, { server = it }, label = { Text(stringResource(R.string.join_server)) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("server"))
         if (!withPassword) {
             OutlinedTextField(code, { code = it }, label = { Text(stringResource(R.string.join_code)) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("code"))
@@ -176,7 +175,7 @@ fun JoinScreen(model: Model, server0: String, code0: String) {
             OutlinedTextField(totp, { totp = it }, label = { Text(stringResource(R.string.join_totp)) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.fillMaxWidth().testTag("totp"))
         }
-        model.error?.let { Text(it, color = Color(0xFFFF7A6E), modifier = Modifier.testTag("error")) }
+        model.error?.let { Text(it, color = Red, modifier = Modifier.testTag("error")) }
       }
         when {
             !withPassword -> Button({ scope.launch { model.join(server, code) } }, enabled = !model.busy && server.isNotBlank() && code.isNotBlank(), modifier = Modifier.fillMaxWidth().height(52.dp)) {
@@ -205,14 +204,14 @@ private fun Step(done: Boolean, n: Int, title: Int, detail: Int) {
         Surface(color = if (done) Teal.copy(alpha = .15f) else Accent, shape = MaterialTheme.shapes.small, modifier = Modifier.size(32.dp)) {
             Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text(if (done) "✓" else "$n", color = if (done) Teal else Background, fontWeight = FontWeight.Bold) }
         }
-        Column { Text(stringResource(title), fontWeight = FontWeight.SemiBold, color = Text1); Text(stringResource(detail), color = Text2, fontSize = 14.sp) }
+        Column { Text(stringResource(title), fontWeight = FontWeight.SemiBold, color = Text1); Text(stringResource(detail), color = Muted, fontSize = 14.sp) }
     }
 }
 
 @Composable
 fun WelcomeScreen(model: Model) {
     val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
       // The steps scroll on a short screen; the button stays in reach.
       Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Mark()
@@ -224,14 +223,14 @@ fun WelcomeScreen(model: Model) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.welcome_seeTitle), fontWeight = FontWeight.SemiBold, color = Text1, modifier = Modifier.semantics { heading() })
                 Text(stringResource(R.string.welcome_seeYes), color = Teal, fontSize = 14.sp)
-                Text(stringResource(R.string.welcome_seeNo), color = Text2, fontSize = 14.sp)
+                Text(stringResource(R.string.welcome_seeNo), color = Muted, fontSize = 14.sp)
             }
         }
-        model.error?.let { Text(it, color = Color(0xFFFF7A6E), modifier = Modifier.testTag("error")) }
+        model.error?.let { Text(it, color = Red, modifier = Modifier.testTag("error")) }
       }
         Button({ scope.launch { model.makeKey() } }, enabled = !model.busy, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("makeKey")) {
             Text(stringResource(R.string.welcome_makeKey))
         }
-        Text(stringResource(R.string.welcome_lost), color = Text2, fontSize = 12.sp)
+        Text(stringResource(R.string.welcome_lost), color = Muted, fontSize = 12.sp)
     }
 }

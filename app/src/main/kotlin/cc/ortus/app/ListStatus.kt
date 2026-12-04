@@ -26,10 +26,10 @@ import kotlinx.coroutines.CancellationException
 fun ListStatus(failure: String?, empty: Boolean, emptyText: Int, padding: PaddingValues = PaddingValues(0.dp), retry: () -> Unit) {
     when {
         failure != null -> Column(Modifier.padding(padding).testTag("listFailed").semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(failure, color = Color(0xFFFF6B6B))
+            Text(failure, color = Red)
             OutlinedButton(retry, Modifier.testTag("tryAgain")) { Text(stringResource(R.string.list_tryAgain)) }
         }
-        empty -> Text(stringResource(emptyText), color = Text2, modifier = Modifier.padding(padding).testTag("listEmpty"))
+        empty -> Text(stringResource(emptyText), color = Muted, modifier = Modifier.padding(padding).testTag("listEmpty"))
     }
 }
 

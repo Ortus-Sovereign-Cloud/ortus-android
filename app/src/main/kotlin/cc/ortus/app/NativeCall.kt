@@ -73,6 +73,15 @@ class NativeCall(private val context: Context, private val client: Client, priva
         private set
     var local: VideoTrack? by mutableStateOf(null)
         private set
+    /** When the call started (ms), as the installation says. */
+    var startedAt by mutableStateOf<Long?>(null)
+        private set
+    /** How many people are in it, one's self too. */
+    var people by mutableStateOf(1)
+        private set
+    /** Whose session is speaking (from the audio levels), else who last did. */
+    var talking by mutableStateOf<String?>(null)
+        private set
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val main = Handler(Looper.getMainLooper())
@@ -86,6 +95,8 @@ class NativeCall(private val context: Context, private val client: Client, priva
     private var info: CallInfo? = null
     /** Each other session's video tracks, by the sender's mid (camera and screen). */
     private val videos = mutableMapOf<String, MutableMap<String, VideoTrack>>()
+    /** Each other session's audio, by its track's id (whose voice the levels are). */
+    private val voices = mutableMapOf<String, String>()
     private val joiner = CallParts.Joiner()
     private val audio = context.getSystemService(AudioManager::class.java)
 
@@ -113,7 +124,15 @@ class NativeCall(private val context: Context, private val client: Client, priva
                 val joined = client.joinCall(room)
                 session = joined.session
                 info = joined.call
+                refresh()
                 connect(f, joined.ice_servers)
+                // Who speaks: the audio levels, about once a second.
+                scope.launch {
+                    while (true) {
+                        delay(800)
+                        listen()
+                    }
+                }
                 // The session stays while reported; others' names come back.
                 while (true) {
                     delay(10_000)
@@ -207,6 +226,7 @@ class NativeCall(private val context: Context, private val client: Client, priva
             val track = receiver.track()
             main.post {
                 if (track is VideoTrack) videos.getOrPut(who) { mutableMapOf() }[track.id()] = track
+                else if (track != null) voices[track.id()] = who
                 refresh(who)
             }
         }
@@ -222,6 +242,27 @@ class NativeCall(private val context: Context, private val client: Client, priva
             val mine = videos[s].orEmpty()
             val camera = call?.cameraOf(s, mine.keys) ?: mine.keys.minOrNull()
             Remote(s, call?.nameOf(s) ?: "…", camera?.let { mine[it] })
+        }
+        startedAt = call?.startedAt ?: startedAt
+        people = maxOf(1, call?.peopleCount ?: 1)
+        if (talking == null || remotes.none { it.session == talking }) talking = remotes.firstOrNull()?.session
+    }
+
+    /** The loudest of the others (their inbound audio's level), shown large. */
+    private fun listen() {
+        val peer = pc ?: return
+        peer.getStats { report ->
+            val levels = mutableMapOf<String, Double>()
+            for (stat in report.statsMap.values) {
+                if (stat.type != "inbound-rtp" || stat.members["kind"] != "audio") continue
+                val who = voices[stat.members["trackIdentifier"] as? String ?: continue] ?: continue
+                val level = (stat.members["audioLevel"] as? Number)?.toDouble() ?: continue
+                levels[who] = maxOf(levels[who] ?: 0.0, level)
+            }
+            main.post {
+                val next = cc.ortus.kit.CallClock.speaker(levels, talking, remotes.map { it.session })
+                if (next != talking) talking = next
+            }
         }
     }
 

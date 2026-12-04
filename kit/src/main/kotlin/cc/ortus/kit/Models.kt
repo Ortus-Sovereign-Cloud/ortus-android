@@ -13,7 +13,7 @@ import kotlinx.serialization.json.add
 @Serializable data class CreationOptions(val challenge: String, val rp: Rp) { @Serializable data class Rp(val id: String? = null) }
 @Serializable data class RequestOptions(val challenge: String, val rpId: String? = null)
 
-@Serializable data class Room(val id: String, val name: String, val kind: String, val topic: String? = null, val unread: Int? = null, val federated: Boolean? = null, val with: List<String>? = null, val encrypted: Boolean? = null)
+@Serializable data class Room(val id: String, val name: String, val kind: String, val topic: String? = null, val unread: Int? = null, val federated: Boolean? = null, val with: List<String>? = null, val encrypted: Boolean? = null, val state: String? = null)
 @Serializable data class Person(val name: String, val email: String? = null)
 /** `me` is the person's Matrix id, `@{user}:{serverName}` (end-to-end rooms need it). */
 @Serializable data class Rooms(val rooms: List<Room>, val people: Map<String, Person> = emptyMap(), val me: String? = null) {
@@ -170,8 +170,8 @@ data class DaySummary(val meetings: Int, val focusLeft: Long) {
 /** The list and how many are unread (the web's bell shows the same count). */
 @Serializable data class Notices(val items: List<Notice>, val unread: Int = 0)
 /** Where a result opens (`path`, as the web follows it) and what the app shows of it. */
-@Serializable data class HitMeta(val path: String? = null, val kind: String? = null, val mime: String? = null, val start: Long? = null)
-@Serializable data class SearchHit(val app: String, val id: String, val title: String, val snippet: String? = null, val meta: HitMeta? = null)
+@Serializable data class HitMeta(val path: String? = null, val kind: String? = null, val mime: String? = null, val start: Long? = null, val from: String? = null)
+@Serializable data class SearchHit(val app: String, val id: String, val title: String, val snippet: String? = null, val meta: HitMeta? = null, val at: Long? = null)
 @Serializable data class SearchResults(val results: List<SearchHit>)
 
 @Serializable data class DocText(val name: String, val now: String, val label: String? = null)

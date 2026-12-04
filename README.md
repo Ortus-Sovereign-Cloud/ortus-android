@@ -16,6 +16,15 @@ chat rooms: `ci/e2e-lib.sh` builds it from source (ortus-chat
 (`rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android`),
 `cargo install cargo-ndk` and the NDK.
 
+## Texts
+
+The texts come from the iOS app's catalogs (one source for both phones):
+`python3 tools/strings.py ../ortus-ios/Ortus/Resources` writes
+`app/src/main/res/values[-xx]/strings.xml`, plurals included (from the
+`.stringsdict` files). What only Android says (its notification channels,
+a few screens of its own) is written by hand in `strings_android.xml`
+beside it, in every language.
+
 ## Licence
 
 Licensed under either of the Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE)) or the MIT license ([LICENSE-MIT](LICENSE-MIT)), at your option.
