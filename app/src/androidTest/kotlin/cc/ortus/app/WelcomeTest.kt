@@ -151,6 +151,8 @@ class WelcomeTest {
             compose.onNodeWithTag("subject").performTextInput("Depot keys")
             compose.onNodeWithTag("message").performTextInput("The keys are with the guard.")
             androidx.test.espresso.Espresso.closeSoftKeyboard()
+            // Send works once her addresses are known (From).
+            waitFor("Send enabled") { runCatching { compose.onNodeWithTag("sendMessage").assertIsEnabled() }.isSuccess }
             compose.onNodeWithTag("sendMessage").performClick()
             waitFor("the new message sent") { compose.onAllNodesWithText("Sent.").fetchSemanticsNodes().isNotEmpty() }
             // S1.9: she signs the flood plan with the phone's key.
